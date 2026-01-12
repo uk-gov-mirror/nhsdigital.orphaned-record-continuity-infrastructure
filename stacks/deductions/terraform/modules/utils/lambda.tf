@@ -44,7 +44,7 @@ resource "aws_lambda_function" "start-ecs-services-lambda" {
   environment {
     variables = {
       DESIRED_COUNT_DEV  = 1
-      DESIRED_COUNT_TEST = 2
+      DESIRED_COUNT_TEST = 1
     }
   }
 

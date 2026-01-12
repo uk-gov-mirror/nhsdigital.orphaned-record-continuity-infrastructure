@@ -11,7 +11,7 @@ s3_backup_enabled   = true
 
 port = 3000
 
-service_desired_count    = "3"
+service_desired_count    = "1"
 alb_deregistration_delay = 15
 log_level                = "info"
 

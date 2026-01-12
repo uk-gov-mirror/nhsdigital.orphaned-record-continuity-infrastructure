@@ -100,7 +100,7 @@ jobs:
         with:
           registries: "${{ steps.creds.outputs.aws-account-id }},${{ secrets.AWS_SOURCE_ECR_ACCOUNT_ID }}"
 
-      - name: Get Most Recent ECR Image Tags From Lower Environment
+      - name: Get Most Recent ECR Image SHA Tag From Lower Environment
         id: get-image-tag
         env:
           ECR_ALIAS: ${{ inputs.ecr_alias }}

@@ -30,7 +30,7 @@ variable "port" {
 }
 
 variable "service_desired_count" {
-  default = "3"
+  default = "1"
 }
 
 variable "alb_deregistration_delay" {
