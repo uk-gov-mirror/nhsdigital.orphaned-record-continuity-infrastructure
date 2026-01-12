@@ -154,6 +154,7 @@ jobs:
 
       - name: Configure AWS Credentials (ReadWrite)
         uses: aws-actions/configure-aws-credentials@v4
+        id: creds
         with:
           role-to-assume: ${{ secrets.IAM_ROLE }}
           aws-region: ${{ vars.AWS_REGION }}
@@ -172,7 +173,7 @@ jobs:
           dockerhub_access_token = "${DOCKERHUB_ACCESS_TOKEN}"
           promotion_iam_arn = "${PROMOTION_IAM_ARN}"
           EOF
-
+     
       - name: Get Most Recent ECR Image Tag
         id: get-image-tag
         if: inputs.ecr_alias
@@ -180,7 +181,6 @@ jobs:
           ECR_ALIAS: ${{ inputs.ecr_alias }}
         run: |
           LATEST_IMAGE_SHA=$(aws ecr describe-images \
-            --registry-id ${{ secrets.AWS_SOURCE_ECR_ACCOUNT_ID }} \
             --repository-name $ECR_ALIAS \
             --output json |
             jq -r '
