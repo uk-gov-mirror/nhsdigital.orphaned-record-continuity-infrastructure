@@ -56,7 +56,7 @@ function tf_plan {
   cd "${DEDUCTIONS_INFRA_DIR}/terraform/"
 
   if [[ "${certs}" == "true" ]]; then
-    TARGET="-target=module.deductions-private.aws_acm_certificate.mq-admin-cert -target=module.deductions-private.aws_acm_certificate.gp2gp-adaptor-cert"
+    TARGET="-target=module.deductions-private.aws_acm_certificate.mq-admin-cert"
   fi
 
   configure_tf_plan_filename $certs

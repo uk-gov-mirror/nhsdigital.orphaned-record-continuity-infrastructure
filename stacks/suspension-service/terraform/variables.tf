@@ -44,11 +44,6 @@ variable "can_update_managing_organisation_to_repo" {
   default     = false
 }
 
-variable "is_end_of_transfer_service" {
-  type    = bool
-  default = false
-}
-
 variable "image_name" {
   type    = string
   default = "suspension-service"

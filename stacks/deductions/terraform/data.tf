@@ -32,10 +32,6 @@ data "aws_dynamodb_table" "ehr_transfer_service_transfer_tracker" {
   name = "${var.environment}-ehr-transfer-service-transfer-tracker"
 }
 
-data "aws_dynamodb_table" "end_of_transfer_service_dynamodb" {
-  name = "${var.environment}-end-of-transfer-service-dynamodb"
-}
-
 data "aws_dynamodb_table" "re_registration_service_active_suspensions" {
   name = "${var.environment}-re-registration-service-active-suspensions"
 }

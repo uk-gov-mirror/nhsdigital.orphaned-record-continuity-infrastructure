@@ -60,7 +60,6 @@ resource "aws_backup_selection" "cross_account" {
     data.aws_s3_bucket.ehr_repo_bucket.arn,
     data.aws_s3_bucket.ehr_repo_access_logs.arn,
     data.aws_dynamodb_table.ehr_transfer_service_transfer_tracker.arn,
-    data.aws_dynamodb_table.end_of_transfer_service_dynamodb.arn,
     data.aws_dynamodb_table.re_registration_service_active_suspensions.arn,
     data.aws_dynamodb_table.repo_mhs_state.arn,
     data.aws_dynamodb_table.repo_mhs_sync_async_state.arn,

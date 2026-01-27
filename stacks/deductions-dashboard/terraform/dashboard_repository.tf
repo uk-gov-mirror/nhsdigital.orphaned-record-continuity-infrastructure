@@ -118,14 +118,6 @@ locals {
     {
       name  = "${var.environment}-ehr-transfer-service-ehr-complete-observability"
       title = "EHR Complete Observability Queue"
-    },
-    {
-      name  = "${var.environment}-end-of-transfer-service-transfer-complete"
-      title = "Transfer Complete Queue"
-    },
-    {
-      name  = "${var.environment}-end-of-transfer-service-transfer-complete-observability"
-      title = "Transfer Complete Observability Queue"
     }
   ]
 
@@ -137,11 +129,6 @@ locals {
   ehr_transfer_service = {
     name  = "ehr-transfer-service"
     title = "EHR Transfer Service"
-  }
-
-  end_of_transfer_service = {
-    name  = "end-of-transfer-service"
-    title = "End of Transfer Service"
   }
 
   ehr_repo = {
@@ -175,7 +162,6 @@ locals {
   repo_task_widget_components = [
     local.re_registration_service,
     local.ehr_transfer_service,
-    local.end_of_transfer_service,
     local.ehr_repo,
     local.gp2gp_messenger,
     local.mhs_inbound,
@@ -204,7 +190,6 @@ module "repo_error_count_widgets" {
   for_each = {
     re_registration_service = local.re_registration_service
     ehr_transfer_service    = local.ehr_transfer_service
-    end_of_transfer_service = local.end_of_transfer_service
     gp2gp_messenger         = local.gp2gp_messenger
     ehr_repo                = local.ehr_repo
     mhs_inbound             = local.mhs_inbound
@@ -218,7 +203,6 @@ module "repo_health_widgets" {
   for_each = {
     re_registration_service = local.re_registration_service
     ehr_transfer_service    = local.ehr_transfer_service
-    end_of_transfer_service = local.end_of_transfer_service
   }
   source      = "./widgets/health_widget"
   component   = each.value
