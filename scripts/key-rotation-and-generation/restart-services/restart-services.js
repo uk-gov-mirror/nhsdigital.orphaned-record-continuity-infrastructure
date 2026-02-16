@@ -20,7 +20,7 @@ export const restartServices = async (apiKeys) => {
       await restartECS(service);
     } catch (e) {
       if (e.name === 'ClusterNotFoundException') {
-        console.log(`Unable to restart cluster. Cluster not found for service ${service}`)
+        console.log('Unable to restart cluster. Cluster not found for one or more services');
       } else {
         console.log('throwing error')
         throw e

@@ -10,10 +10,8 @@ locals {
     aws_sns_topic.event_out_of_order.arn,
     aws_sns_topic.active_suspensions.arn,
   ]
-  sns_for_suspension_service = [module.suspension-service[0].repo_incoming_sns_topic]
-  sns_arns                   = concat(local.sns_base_arns, local.sns_for_suspension_service)
-  sns_arns_flat              = flatten([local.sns_base_arns, local.sns_for_suspension_service])
-  sns_arns_map               = { for arn in local.sns_arns_flat : arn => arn }
+  sns_for_suspension_service = module.suspension-service.repo_incoming_sns_topic
+  sns_arns                   = concat(local.sns_base_arns, [local.sns_for_suspension_service])
 }
 
 data "aws_iam_policy_document" "ecs-assume-role-policy" {
@@ -109,7 +107,7 @@ data "aws_iam_policy_document" "sqs_suspensions_ecs_task" {
     ]
     #    TODO: double check what queues should be here
     resources = [
-      module.suspension-service[0].suspension_queue_arn,
+      module.suspension-service.suspension_queue_arn,
       aws_sqs_queue.not_suspended_observability.arn,
       aws_sqs_queue.mof_updated.arn,
       aws_sqs_queue.mof_not_updated.arn,

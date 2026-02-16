@@ -44,6 +44,6 @@ async function rotation(apiKeysArray) {
       rotatedApiKeys.push(apiKey);
     }
   }
-  console.log(`Total keys rotated ${rotatedApiKeys.length}`);
+  console.log(`Key rotation completed`);
   return rotatedApiKeys;
 }

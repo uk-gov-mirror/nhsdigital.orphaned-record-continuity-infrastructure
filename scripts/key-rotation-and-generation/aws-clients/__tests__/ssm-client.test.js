@@ -87,7 +87,7 @@ describe('ssm-client', () => {
       const result = await getParamsByPath(ssmPath)
       expect(GetParametersByPathCommand).toHaveBeenCalledWith({ Path: ssmPath, Recursive: true })
       expect(GetParametersByPathCommand).toHaveBeenCalledWith({ Path: ssmPath, Recursive: true, NextToken: "NextTokenPresent" })
-      expect(ssmClient.send).toBeCalledTimes(2)
+      expect(ssmClient.send).toHaveBeenCalledTimes(2)
       expect(result).toEqual(["a", "b", "c", "d", "e", "f"])
     })
   })

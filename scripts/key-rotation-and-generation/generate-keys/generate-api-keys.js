@@ -55,12 +55,12 @@ async function generateKeys(expectedApiKeys, actualApiKeys) {
   const generatedApiKeys = [];
   for (const expectedKey of expectedApiKeys) {
     if (!actualApiKeys.includes(expectedKey)) {
-      console.log(`Generating value for key ${expectedKey}`);
+      console.log(`Generating key value`);
       await generateApiKey(expectedKey);
       generatedApiKeys.push(expectedKey);
     }
   }
-  console.log(`Total keys generated ${generatedApiKeys.length}`);
+  console.log(`Keys have been generated`);
   return generatedApiKeys;
 }
 
@@ -72,6 +72,6 @@ async function deleteKeys(expectedApiKeys, actualApiKeys) {
       deletedApiKeys.push(actualKey);
     }
   }
-  console.log(`Total keys deleted ${deletedApiKeys.length}`);
+  console.log("Key deletion process completed");
   return deletedApiKeys;
 }

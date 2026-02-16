@@ -6,19 +6,6 @@ export AWS_DEFAULT_REGION=eu-west-2
 NHS_SERVICE=deductions-infra
 DEDUCTIONS_INFRA_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )"
 
-AWS_HELPERS_VERSION="0.2.23"
-echo "AWS helper scripts version: $AWS_HELPERS_VERSION"
-
-# Do not change the file name as the aws helper scripts depend on it
-AWS_HELPERS_FILE="utils/$AWS_HELPERS_VERSION/aws-helpers"
-
-mkdir -p "utils/$AWS_HELPERS_VERSION"
-if [[ ! -f $AWS_HELPERS_FILE ]];then
-  wget --quiet -O $AWS_HELPERS_FILE https://github.com/nhsconnect/prm-deductions-support-infra/releases/download/${AWS_HELPERS_VERSION}/aws-helpers
-fi
-chmod +x $AWS_HELPERS_FILE
-source $AWS_HELPERS_FILE
-
 function check_env {
   if [[ -z "${NHS_ENVIRONMENT}" ]]; then
     echo "Must set NHS_ENVIRONMENT"
@@ -356,195 +343,75 @@ function build_lambdas {
 
 command="$1"
 case "${command}" in
-  _tf)
-      check_env
-      tf_init
-      bash
-      ;;
-  tf)
-      dojo "./tasks _tf"
-      ;;
-  _tf_plan)
-      _assume_environment_role $NHS_ENVIRONMENT
-      build_lambdas
-      tf_plan "$2"
-      ;;
-  tf_plan)
-      check_env
-      dojo "./tasks _tf_plan $2"
-      ;;
   build_lambdas)
       build_lambdas
-      ;;
-  _tf_plan_cross_account)
-      if [[ $NHS_ENVIRONMENT != "ci" ]]; then
-        _assume_environment_role $NHS_ENVIRONMENT true
-      fi
-      tf_plan_cross_account "$2"
-      ;;
-  tf_plan_cross_account)
+      ;;  
+  create_secrets)
+      # Needs to run only once, when adding new environment
       check_env
-      dojo "./tasks _tf_plan_cross_account $2"
-      ;;
-  _tf_plan_certs)
       _assume_environment_role $NHS_ENVIRONMENT
-      tf_plan "$2" true
-      ;;
-  tf_plan_certs)
-      check_env
-      dojo "./tasks _tf_plan_certs $2"
-      ;;
-  _tf_plan_dashboard)
-      if [[ $NHS_ENVIRONMENT != "ci" ]]; then
-        _assume_environment_role $NHS_ENVIRONMENT true
-      fi
-      tf_plan_dashboard "$2"
-      ;;
-  tf_plan_dashboard)
-      check_env
-      dojo "./tasks _tf_plan_dashboard $2"
-      ;;
-  _tf_apply_dashboard)
-      if [[ $NHS_ENVIRONMENT != "ci" ]]; then
-        _assume_environment_role $NHS_ENVIRONMENT true
-      fi
-      tf_apply_dashboard
-      ;;
-  tf_apply_dashboard)
-      check_env
-      dojo "./tasks _tf_apply_dashboard"
-      ;;
-  _tf_apply_cross_account)
-      if [[ $NHS_ENVIRONMENT != "ci" ]]; then
-        _assume_environment_role $NHS_ENVIRONMENT true
-      fi
-      tf_apply_cross_account
-      ;;
-  tf_apply_cross_account)
-      check_env
-      dojo "./tasks _tf_apply_cross_account"
-      ;;
-  _tf_apply_certs)
-      _assume_environment_role $NHS_ENVIRONMENT true
-      tf_apply true
-      ;;
-  _tf_apply)
-      _assume_environment_role $NHS_ENVIRONMENT true
-      tf_apply false
-      ;;
-  tf_apply_certs)
-      check_env
-      dojo "./tasks _tf_apply_certs"
-      ;;
-  tf_apply)
-      check_env
-      dojo "./tasks _tf_apply"
-      ;;
-  _create_secrets)
       generate_username_ssm_param "/repo/${NHS_ENVIRONMENT}/user-input/mq-admin-username"
       generate_secret_ssm_param "/repo/${NHS_ENVIRONMENT}/user-input/mq-admin-password"
       generate_username_ssm_param "/repo/${NHS_ENVIRONMENT}/user-input/mq-app-username"
       generate_secret_ssm_param "/repo/${NHS_ENVIRONMENT}/user-input/mq-app-password"
       ;;
-  create_secrets)
-      # Needs to run only once, when adding new environment
-      check_env
-      _assume_environment_role $NHS_ENVIRONMENT
-      dojo "./tasks _create_secrets"
-      ;;
-  _generate_vpn_ca)
-      generate_vpn_ca
-      ;;
   generate_vpn_ca)
-      dojo "./tasks _generate_vpn_ca"
-      ;;
-  _generate_vpn_server_crt)
-      generate_vpn_server_crt
+      generate_vpn_ca
       ;;
   generate_vpn_server_crt)
       check_env
       _assume_environment_role $NHS_ENVIRONMENT
-      dojo "./tasks _generate_vpn_server_crt"
-      ;;
-  _generate_vpn_client_crt)
-      _assume_environment_role $NHS_ENVIRONMENT true
-      generate_vpn_client_crt "$2"
+      generate_vpn_server_crt
       ;;
   generate_vpn_client_crt)
       check_env
-      dojo "./tasks _generate_vpn_client_crt $2"
-      ;;
-  _revoke_vpn_client_crt)
       _assume_environment_role $NHS_ENVIRONMENT true
-      revoke_vpn_client_crt "$2"
+      generate_vpn_client_crt "$2"
       ;;
   revoke_vpn_client_crt)
       check_env
-      dojo "./tasks _revoke_vpn_client_crt $2"
+      _assume_environment_role $NHS_ENVIRONMENT true
+      revoke_vpn_client_crt "$2"
       ;;
-  _test_keys)
+  test_keys)
       cd key-rotation-and-generation
       npm install
       npm run test
       ;;
-  test_keys)
-      dojo -c Dojofile-node "./tasks _test_keys"
-      ;;
-  _generate_service_keys)
-      cd key-rotation-and-generation
-      npm install
-      npm run generate:service-api-keys
-      ;;
   generate_service_keys)
       check_env
       _assume_environment_role $NHS_ENVIRONMENT
-      dojo -c Dojofile-node "./tasks _generate_service_keys"
-      ;;
-  _copy_parameters)
-      ./rename-migrations/copy-parameters-to-new-name.sh repo-to-gp ehr-out-service
-      ;;
+      cd key-rotation-and-generation
+      npm install
+      npm run generate:service-api-keys      ;;
   copy_parameters)
       check_env
       _assume_environment_role $NHS_ENVIRONMENT
-      dojo "./tasks _copy_parameters"
-      ;;
-  _generate_user_keys)
-      cd key-rotation-and-generation
-      npm install
-      npm run generate:user-api-keys
+      ./rename-migrations/copy-parameters-to-new-name.sh repo-to-gp ehr-out-service
       ;;
   generate_user_keys)
       check_env
       _assume_environment_role $NHS_ENVIRONMENT
-      dojo -c Dojofile-node "./tasks _generate_user_keys"
-      ;;
-  _rotate_service_keys)
       cd key-rotation-and-generation
       npm install
-      npm run rotate:service-api-keys
+      npm run generate:user-api-keys
       ;;
   rotate_service_keys)
       check_env
       _assume_environment_role $NHS_ENVIRONMENT
-      dojo -c Dojofile-node "./tasks _rotate_service_keys"
-      ;;
-  _rotate_user_keys)
       cd key-rotation-and-generation
       npm install
-      npm run rotate:user-api-keys
-      ;;
+      npm run rotate:service-api-keys      ;;
   rotate_user_keys)
       check_env
       _assume_environment_role $NHS_ENVIRONMENT
-      dojo -c Dojofile-node "./tasks _rotate_user_keys"
-      ;;
-  _get_value_metrics)
-      ./value-metrics/query-continuity-service-counts.sh $2
-      ;;
+      cd key-rotation-and-generation
+      npm install
+      npm run rotate:user-api-keys      ;;
   get_value_metrics)
       check_env
       _assume_environment_role $NHS_ENVIRONMENT
-      dojo "./tasks _get_value_metrics $2"
+      ./value-metrics/query-continuity-service-counts.sh $2
       ;;
   *)
       echo "Invalid command: '${command}'"

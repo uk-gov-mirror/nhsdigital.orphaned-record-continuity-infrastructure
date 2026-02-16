@@ -62,10 +62,13 @@ jobs:
           GITHUB_EVENT_NAME: ${{ github.event_name }}
         run: |
           if [ "$GITHUB_EVENT_NAME" == "push" ]; then
-            changed=$(git diff --name-only HEAD^ HEAD | tr '\n' ' ')
-          else
+            echo "DEBUG: Comparing ${{ github.event.before }} to ${{ github.event.after }}"
+            changed=$(git diff --name-only ${{ github.event.before }} ${{ github.event.after }} | tr '\n' ' ')
+          fi
+          if [ "$GITHUB_EVENT_NAME" == "pull_request" ]; then
             changed=$(git diff --name-only origin/main... | tr '\n' ' ')
           fi
+          echo "DEBUG: Changed files: '$changed'"
           echo "changed=$changed" >> $GITHUB_OUTPUT
 
   deductions-ci:
@@ -82,7 +85,7 @@ jobs:
     secrets: inherit
 
   deductions-cross-account:
-    if: contains(needs.get-changed-files.outputs.changed, 'stacks/deductions-cross-account') || contains(needs.get-changed-files.outputs.changed, '.github/workflows/automated-deploy-stack.yml')
+    if: always() && (needs.deductions-ci.result == 'success' || needs.deductions-ci.result == 'skipped') && (contains(needs.get-changed-files.outputs.changed, 'stacks/deductions-cross-account') || contains(needs.get-changed-files.outputs.changed, '.github/workflows/automated-deploy-stack.yml'))
     name: deductions-cross-account
     uses: ./.github/workflows/deploy-stack.yml
     needs: [get-changed-files, deductions-ci]

@@ -35,9 +35,9 @@ describe("ecs-client", () => {
         .mockResolvedValue("sdgfd");
 
       await restartECS(serviceName);
-      expect(UpdateServiceCommand).toBeCalledWith(mockCommand);
-      expect(ecsClient.send).toBeCalledWith(mockCommand);
-      expect(waitForServiceToRestart).toBeCalledWith(
+      expect(UpdateServiceCommand).toHaveBeenCalledWith(mockCommand);
+      expect(ecsClient.send).toHaveBeenCalledWith(mockCommand);
+      expect(waitForServiceToRestart).toHaveBeenCalledWith(
         "dev-pds-adaptor-service",
         "dev-pds-adaptor-ecs-cluster"
       );
@@ -53,9 +53,9 @@ describe("ecs-client", () => {
         .calledWith(mockCommand)
         .mockReturnValue({ command: "updateCommand" });
       await restartECS(serviceName);
-      expect(UpdateServiceCommand).toBeCalledWith(mockCommand);
-      expect(ecsClient.send).toBeCalledWith({ command: "updateCommand" });
-      expect(waitForServiceToRestart).toBeCalledWith(
+      expect(UpdateServiceCommand).toHaveBeenCalledWith(mockCommand);
+      expect(ecsClient.send).toHaveBeenCalledWith({ command: "updateCommand" });
+      expect(waitForServiceToRestart).toHaveBeenCalledWith(
         "dev-suspension-service",
         "dev-suspension-service-ecs-cluster"
       );

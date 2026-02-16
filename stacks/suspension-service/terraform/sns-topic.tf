@@ -99,7 +99,7 @@ data "aws_sns_topic" "alarm_notifications" {
 }
 
 resource "aws_sns_topic_policy" "deny_http" {
-  for_each = local.sns_arns_map
+  for_each = toset(local.sns_arns)
 
   arn = each.value
 
@@ -111,9 +111,7 @@ resource "aws_sns_topic_policy" "deny_http" {
     {
       "Sid": "__default_statement_ID",
       "Effect": "Allow",
-      "Principal": {
-        "AWS": "*"
-      },
+      "Principal": { "AWS": "*" },
       "Action": [
         "SNS:GetTopicAttributes",
         "SNS:SetTopicAttributes",

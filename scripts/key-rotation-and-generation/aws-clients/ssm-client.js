@@ -16,7 +16,7 @@ export const getParam = async (parameterName) => {
     return ssmParameter.Parameter.Value;
   } catch (err) {
     if(err.name === 'ParameterNotFound') {
-      console.log(`ParameterNotFound - ${parameterName}`)
+      console.log("ParameterNotFound for requested parameter");
       return null;
     }
     throw err;
@@ -24,7 +24,7 @@ export const getParam = async (parameterName) => {
 };
 
 export const getParamsByPath = async (ssmPath) => {
-  console.log(`Getting first set of parameters for ssm path ${ssmPath}`)
+  console.log("Getting first set of parameters for configured SSM path");
   const command = new GetParametersByPathCommand({ Path: ssmPath, Recursive: true });
   const response = await client.send(command);
 
@@ -32,13 +32,13 @@ export const getParamsByPath = async (ssmPath) => {
   let nextToken = response.NextToken
 
   while (nextToken) {
-    console.log(`NextToken is present getting next set of parameters for ssm path ${ssmPath} starting from result ${results.length}`)
+    console.log(`NextToken is present; getting next set of parameters starting from result ${results.length}`);
     const command = new GetParametersByPathCommand({ Path: ssmPath, Recursive: true, NextToken: nextToken });
     const response = await client.send(command);
     results = results.concat(response.Parameters.map(param => param.Name))
     nextToken = response.NextToken
   }
-  console.log(`Total ${results.length} parameters found for ${ssmPath}`)
+  console.log(`Parameters found for configured SSM path`);
 
   return results
 };
@@ -48,7 +48,7 @@ export const generateApiKey = async (parameterName) => {
   const command = new PutParameterCommand({ Name: parameterName, Type: 'SecureString', Value: keyValue });
   await client.send(command);
 
-  console.log(`${parameterName} API Key has been generated`)
+  console.log("API Key has been generated");
 }
 
 export const rotateApiKey = async (parameterName) => {
@@ -56,14 +56,14 @@ export const rotateApiKey = async (parameterName) => {
   const command = new PutParameterCommand({ Name: parameterName, Type: 'SecureString', Value: keyValue, Overwrite: true });
   await client.send(command);
 
-  console.log(`${parameterName} API Key has been rotated`)
+  console.log("API Key has been rotated");
 }
 
 export const deleteApiKey = async (parameterName) => {
   const command = new DeleteParameterCommand({Name: parameterName});
   await client.send(command);
 
-  console.log(`${parameterName} API Key has been deleted`)
+  console.log("API Key has been deleted");
 }
 
 export const getRotateApiKeyTag = async (ssmPath) => {

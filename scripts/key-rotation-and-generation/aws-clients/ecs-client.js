@@ -18,8 +18,7 @@ export const restartECS = async (serviceName) => {
     service,
     cluster,
   });
-  console.log(`Restarting ECS For Cluster ${cluster}, Service: ${service}`);
+  console.log("Restarting ECS service deployment");
   await client.send(updateServiceCommand);
-
   await waitForServiceToRestart(service, cluster);
 };
