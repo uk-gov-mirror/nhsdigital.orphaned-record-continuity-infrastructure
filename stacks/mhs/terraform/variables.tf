@@ -11,7 +11,7 @@ variable "mhs_sync_async_table_write_capacity" {}
 
 variable "mhs_version" {
   description = "Version of MHS NIA adaptor to deploy"
-  default     = "2.0.1"
+  default     = "2.0.2" # See https://hub.docker.com/r/nhsdev/nia-mhs-inbound/tags & https://hub.docker.com/r/nhsdev/nia-mhs-outbound/tags for the latest MHS Adaptor version
   type        = string
 }
 
@@ -54,11 +54,6 @@ variable "mhs_synchronous_endpoint_url" {
 variable "mhs_spine_request_max_size" {
   description = "The maximum size of the request body (in bytes) that MHS outbound sends to Spine. This should be set minus any HTTP headers and other content in the HTTP packets sent to Spine."
   default     = "9999600" # This is 5 000 000 - 400 ie 5MB - 400 bytes, roughly the size of the rest of the HTTP packet
-}
-
-variable "build_id" {
-  description = "ID used to identify the current build such as a commit sha."
-  default     = "2.0.1"
 }
 
 variable "deregistration_delay" {

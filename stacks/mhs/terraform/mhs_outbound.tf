@@ -48,7 +48,7 @@ resource "aws_ecs_task_definition" "mhs_outbound_task" {
           options = {
             awslogs-group         = aws_cloudwatch_log_group.mhs_outbound_log_group.name
             awslogs-region        = var.region
-            awslogs-stream-prefix = var.build_id
+            awslogs-stream-prefix = var.mhs_version
           }
         }
         portMappings = [
