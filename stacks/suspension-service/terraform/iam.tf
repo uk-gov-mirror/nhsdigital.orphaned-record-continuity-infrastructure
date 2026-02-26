@@ -9,9 +9,9 @@ locals {
     aws_sns_topic.deceased_patient.arn,
     aws_sns_topic.event_out_of_order.arn,
     aws_sns_topic.active_suspensions.arn,
+    module.end-of-transfer-service[0].end_of_transfer_sns_topic
   ]
-  sns_for_suspension_service = module.suspension-service.repo_incoming_sns_topic
-  sns_arns                   = concat(local.sns_base_arns, [local.sns_for_suspension_service])
+  sns_arns                   = local.sns_base_arns
 }
 
 data "aws_iam_policy_document" "ecs-assume-role-policy" {

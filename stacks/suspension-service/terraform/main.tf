@@ -11,6 +11,17 @@ terraform {
   }
 }
 
+module "end-of-transfer-service" {
+  count       = 1
+  source      = "./modules/end-of-transfer-service/"
+  environment = var.environment
+
+  component_name    = var.component_name
+  metric_namespace  = var.metric_namespace
+  repo_name         = var.repo_name
+  ecs_desired_count = var.ecs_desired_count
+}
+
 module "suspension-service" {
   source              = "./modules/suspension-service/"
   environment         = var.environment
