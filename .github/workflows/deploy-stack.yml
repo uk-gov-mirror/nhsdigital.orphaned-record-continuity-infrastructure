@@ -24,7 +24,35 @@ on:
         default: false
         type: boolean
         description: "Terraform Apply?"
-
+  workflow_call:
+    inputs:
+      environment:
+        default: dev
+        description: "Environment to deploy to"
+        type: string
+      stack:
+        description: "Stack to deploy - stack folder name"
+        type: string
+      backend_key_alias:
+        description: "Alias for the stack - i.e. deductions is referred to as deductions-infra"
+        type: string
+        required: false
+      ecr_alias:
+        description: "ECR Repository Alias"
+        type: string
+        required: false
+      is_deployment:
+        default: false
+        type: boolean
+        description: "Terraform Apply?"
+      ci_account:
+        default: false
+        description: "Are we deploying to the CI account?"
+        type: boolean
+      lambdas_to_build:
+        default: false
+        description: "Do we need to build any lambdas before deploying?"
+        type: boolean
 permissions:
   pull-requests: write
   id-token: write # This is required for requesting the JWT
