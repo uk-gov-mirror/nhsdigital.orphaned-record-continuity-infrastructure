@@ -68,8 +68,12 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" == "pull_request" ]; then
             changed=$(git diff --name-only origin/main... | tr '\n' ' ')
           fi
-          echo "DEBUG: Changed files: '$changed'"
-          echo "changed=$changed" >> $GITHUB_OUTPUT
+          if [ -z "$changed" ]; then
+            echo "No changed files detected."
+          else
+            echo "DEBUG: Changed files: '$changed'"
+            echo "changed=$changed" >> $GITHUB_OUTPUT
+          fi
 
   deductions-ci:
     if: contains(needs.get-changed-files.outputs.changed, 'stacks/mesh-forwarder') || contains(needs.get-changed-files.outputs.changed, '.github/workflows/automated-deploy-stack.yml')

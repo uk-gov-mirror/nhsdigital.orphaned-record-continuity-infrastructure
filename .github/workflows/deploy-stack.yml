@@ -69,6 +69,11 @@ on:
         default: false
         description: "Do we need to build any lambdas before deploying?"
         type: boolean
+      workflow_version:
+        default: v3
+        description: "The workflow version to use when calling this workflow from another repo - e.g. v3"
+        type: string
+        required: false
 
 permissions:
   pull-requests: write
@@ -151,7 +156,7 @@ jobs:
         with:
           repository: NHSDigital/orphaned-record-continuity-infrastructure
           fetch-depth: 0
-          ref: ${{ github.ref }}
+          ref: ${{ !contains(github.repository, 'infrastructure') && inputs.workflow_version || github.ref }}
 
       - name: Configure AWS Credentials (ReadWrite)
         uses: aws-actions/configure-aws-credentials@8df5847569e6427dd6c4fb1cf565c83acfa8afa7 # v6.0.0
