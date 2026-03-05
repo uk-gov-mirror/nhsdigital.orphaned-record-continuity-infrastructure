@@ -20,7 +20,7 @@ permissions:
 jobs:
   suspension-service-ci:
     name: End of Transfer Infrastructure - Destroy plan
-    uses: ./.github/workflows/destroy-stack.yml
+    uses: ./.github/workflows/deploy-stack.yml
     with:
       stack: suspension-service
       ecr_alias: repo/suspension-service
