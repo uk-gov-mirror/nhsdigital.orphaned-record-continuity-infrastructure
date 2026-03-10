@@ -33,6 +33,16 @@ function configure_tf_plan_filename {
   fi
 }
 
+function _get_aws_ssm_secret {
+  secret_id=$1
+  json=$(aws ssm get-parameter --with-decryption --region "eu-west-2" --name $secret_id)
+  if [ $? != 0 ]; then
+    >&2 echo "Failed to obtain AWS secret from SSM: $secret_id"
+    exit $EXIT_CODE_GENERAL_FAILURE
+  fi
+  echo $json | jq -r ".Parameter.Value"
+}
+
 function tf_plan {
   check_env
   operation=$1
@@ -117,7 +127,6 @@ function tf_apply_cross_account {
   tf_init_cross_account
   terraform get # modules
   terraform apply nhs_deployment_cross_account.tfplan
-
 }
 
 function tf_init_dashboard {
@@ -157,10 +166,26 @@ function tf_apply_dashboard {
   terraform apply ${NHS_ENVIRONMENT}-dashboard.tfplan
 }
 
-function setup_vpn_ca {
+# Before running this function, ensure the AWS credentials have been exported in your terminal for your environment
+# These can be retrieved from the AWS console in your browser
+# export AWS_ACCESS_KEY_ID=""
+# export AWS_SECRET_ACCESS_KEY=""
+# export AWS_SESSION_TOKEN=""
+function generate_new_vpn_certs {
+  if [[ -z $1 ]]; then
+    echo "Environment value required (e.g. ./tasks generate_new_vpn_certs dev)"
+    exit 1
+  fi
   if [[ ! -d "easy-rsa" ]]; then
     git clone https://github.com/OpenVPN/easy-rsa.git
   fi
+  env="$1"
+
+  # If running on Linux, convert the line endings of the easyrsa script
+  if [[ "$OSTYPE" == "linux-gnu"* ]]; then
+     dos2unix easy-rsa/easyrsa3/easyrsa
+  fi
+
   cd easy-rsa/easyrsa3
   echo yes | ./easyrsa init-pki
   cd pki
@@ -172,6 +197,7 @@ function setup_vpn_ca {
   mkdir -p certs_by_serial
   mkdir -p issued
   cd ..
+  ./easyrsa build-server-full $env.vpn.patient-deductions.nhs.uk nopass
 }
 
 function generate_vpn_ca {
@@ -358,20 +384,8 @@ case "${command}" in
   generate_vpn_ca)
       generate_vpn_ca
       ;;
-  generate_vpn_server_crt)
-      check_env
-      _assume_environment_role $NHS_ENVIRONMENT
-      generate_vpn_server_crt
-      ;;
-  generate_vpn_client_crt)
-      check_env
-      _assume_environment_role $NHS_ENVIRONMENT true
-      generate_vpn_client_crt "$2"
-      ;;
-  revoke_vpn_client_crt)
-      check_env
-      _assume_environment_role $NHS_ENVIRONMENT true
-      revoke_vpn_client_crt "$2"
+  generate_new_vpn_certs)
+      generate_new_vpn_certs "$2"
       ;;
   test_keys)
       cd key-rotation-and-generation
