@@ -3,45 +3,9 @@ name: "Z-AUTOMATED: Deploy - Stack"
 on:
   push:
     branches: [main]
-    paths:
-      - "stacks/deductions/**"
-      - "stacks/deductions-cross-account/**"
-      - "stacks/deductions-dashboard/**"
-      - "stacks/mesh-forwarder/**"
-      - "stacks/pds-adaptor/**"
-      - "stacks/re-registration-service/**"
-      - "stacks/suspension-service/**"
-      - "stacks/nems-event-processor/**"
-      - "stacks/ehr-repo/**"
-      - "stacks/ehr-repo-db-roles/**"
-      - "stacks/ehr-out-service/**"
-      - "stacks/ehr-transfer-service/**"
-      - "stacks/gp2gp-messenger/**"
-      - "stacks/mhs/**"
-      - ".github/workflows/automated-deploy-stack.yml"
-      - ".github/workflows/base-deploy-stack.yml"
-      - ".github/workflows/automated-release.yml"
 
   pull_request:
     branches: [main]
-    paths:
-      - "stacks/deductions/**"
-      - "stacks/deductions-cross-account/**"
-      - "stacks/deductions-dashboard/**"
-      - "stacks/mesh-forwarder/**"
-      - "stacks/pds-adaptor/**"
-      - "stacks/re-registration-service/**"
-      - "stacks/suspension-service/**"
-      - "stacks/nems-event-processor/**"
-      - "stacks/ehr-repo/**"
-      - "stacks/ehr-repo-db-roles/**"
-      - "stacks/ehr-out-service/**"
-      - "stacks/ehr-transfer-service/**"
-      - "stacks/gp2gp-messenger/**"
-      - "stacks/mhs/**"
-      - ".github/workflows/automated-deploy-stack.yml"
-      - ".github/workflows/base-deploy-stack.yml"
-      - ".github/workflows/automated-release.yml"
 
 permissions:
   pull-requests: write

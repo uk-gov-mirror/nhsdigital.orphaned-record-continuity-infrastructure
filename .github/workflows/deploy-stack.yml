@@ -92,7 +92,7 @@ jobs:
 
       - name: Configure AWS Credentials
         id: creds
-        uses: aws-actions/configure-aws-credentials@v8df5847569e6427dd6c4fb1cf565c83acfa8afa7 # v6.0.0
+        uses: aws-actions/configure-aws-credentials@8df5847569e6427dd6c4fb1cf565c83acfa8afa7 # v6.0.0
         with:
           role-to-assume: ${{ secrets.IAM_ROLE }}
           aws-region: ${{ vars.AWS_REGION }}
@@ -156,7 +156,7 @@ jobs:
         with:
           repository: NHSDigital/orphaned-record-continuity-infrastructure
           fetch-depth: 0
-          ref: ${{ !contains(github.repository, 'infrastructure') && inputs.workflow_version || github.ref }}
+          ref: ${{ contains(github.repository, 'orphaned-record-continuity-infrastructure') && github.ref || format('refs/tags/{0}', inputs.workflow_version) }}
 
       - name: Configure AWS Credentials (ReadWrite)
         uses: aws-actions/configure-aws-credentials@8df5847569e6427dd6c4fb1cf565c83acfa8afa7 # v6.0.0
