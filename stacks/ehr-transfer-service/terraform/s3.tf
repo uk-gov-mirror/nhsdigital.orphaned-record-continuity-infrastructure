@@ -2,31 +2,40 @@ locals {
   sqs_large_messages_bucket_name       = "${var.environment}-${var.component_name}-sqs-large-messages"
   sqs_large_messages_access_log_prefix = "s3-access-logs/"
 }
+
 resource "aws_s3_bucket" "sqs_large_message_bucket" {
   bucket        = local.sqs_large_messages_bucket_name
-  acl           = "private"
   force_destroy = true
-
-  versioning {
-    enabled = false
-  }
-
-  logging {
-    target_bucket = aws_s3_bucket.sqs_large_messages_s3_access_logs.id
-    target_prefix = local.sqs_large_messages_access_log_prefix
-  }
-
-  server_side_encryption_configuration {
-    rule {
-      apply_server_side_encryption_by_default {
-        sse_algorithm = "AES256"
-      }
-    }
-  }
 
   tags = {
     CreatedBy   = var.repo_name
     Environment = var.environment
+  }
+}
+
+resource "aws_s3_bucket_logging" "sqs_large_message_bucket" {
+  bucket = aws_s3_bucket.sqs_large_message_bucket.id
+
+  target_bucket = aws_s3_bucket.sqs_large_messages_s3_access_logs.id
+  target_prefix = local.sqs_large_messages_access_log_prefix
+}
+
+resource "aws_s3_bucket_public_access_block" "sqs_large_message_bucket" {
+  bucket = aws_s3_bucket.sqs_large_message_bucket.bucket
+
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "sqs_large_message_bucket" {
+  bucket = aws_s3_bucket.sqs_large_message_bucket.id
+
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = "AES256"
+    }
   }
 }
 
@@ -50,8 +59,18 @@ resource "aws_s3_bucket_policy" "ehr-repo-sqs_large_message_bucket_policy" {
   })
 }
 
-resource "aws_s3_bucket_public_access_block" "sqs_large_message_bucket" {
-  bucket = aws_s3_bucket.sqs_large_message_bucket.bucket
+resource "aws_s3_bucket" "sqs_large_messages_s3_access_logs" {
+  bucket        = "${local.sqs_large_messages_bucket_name}-access-logs"
+  force_destroy = true
+
+  tags = {
+    CreatedBy   = var.repo_name
+    Environment = var.environment
+  }
+}
+
+resource "aws_s3_bucket_public_access_block" "sqs_large_messages_s3_access_logs" {
+  bucket = aws_s3_bucket.sqs_large_messages_s3_access_logs.bucket
 
   block_public_acls       = true
   block_public_policy     = true
@@ -59,24 +78,21 @@ resource "aws_s3_bucket_public_access_block" "sqs_large_message_bucket" {
   restrict_public_buckets = true
 }
 
-resource "aws_s3_bucket" "sqs_large_messages_s3_access_logs" {
-  bucket        = "${local.sqs_large_messages_bucket_name}-access-logs"
-  acl           = "private"
-  force_destroy = true
-  versioning {
-    enabled = true
-  }
+resource "aws_s3_bucket_server_side_encryption_configuration" "sqs_large_messages_s3_access_logs" {
+  bucket = aws_s3_bucket.sqs_large_messages_s3_access_logs.id
 
-  server_side_encryption_configuration {
-    rule {
-      apply_server_side_encryption_by_default {
-        sse_algorithm = "AES256"
-      }
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = "AES256"
     }
   }
-  tags = {
-    CreatedBy   = var.repo_name
-    Environment = var.environment
+}
+
+resource "aws_s3_bucket_versioning" "sqs_large_messages_s3_access_logs" {
+  bucket = aws_s3_bucket.sqs_large_messages_s3_access_logs.id
+
+  versioning_configuration {
+    status = "Enabled"
   }
 }
 

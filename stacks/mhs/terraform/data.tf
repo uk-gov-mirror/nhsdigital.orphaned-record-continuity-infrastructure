@@ -6,16 +6,24 @@ data "aws_vpc" "mhs" {
   }
 }
 
-data "aws_subnet_ids" "mhs_private" {
-  vpc_id = local.mhs_vpc_id
+data "aws_subnets" "mhs_private" {
+  filter {
+    name   = "vpc-id"
+    values = [local.mhs_vpc_id]
+  }
+
   filter {
     name   = "tag:Name"
     values = ["${var.environment}-${var.cluster_name}-mhs-private-subnet-*"]
   }
 }
 
-data "aws_subnet_ids" "mhs_public" {
-  vpc_id = local.mhs_vpc_id
+data "aws_subnets" "mhs_public" {
+  filter {
+    name   = "vpc-id"
+    values = [local.mhs_vpc_id]
+  }
+
   filter {
     name   = "tag:Name"
     values = ["${var.environment}-${var.cluster_name}-mhs-public-subnet-inbound-*"]
@@ -56,8 +64,8 @@ locals {
 
   mhs_vpc_cidr_block                       = var.mhs_vpc_cidr_block
   mhs_vpc_id                               = data.aws_vpc.mhs.id
-  mhs_private_subnet_ids                   = data.aws_subnet_ids.mhs_private.ids
-  mhs_public_subnet_ids                    = sort(tolist(data.aws_subnet_ids.mhs_public.ids))
+  mhs_private_subnet_ids                   = data.aws_subnets.mhs_private.ids
+  mhs_public_subnet_ids                    = sort(tolist(data.aws_subnets.mhs_public.ids))
   mhs_dynamodb_vpc_endpoint_prefix_list_id = data.aws_vpc_endpoint.mhs-dynamodb.prefix_list_id
   mhs_s3_vpc_endpoint_prefix_list_id       = data.aws_vpc_endpoint.mhs-s3.prefix_list_id
 }
