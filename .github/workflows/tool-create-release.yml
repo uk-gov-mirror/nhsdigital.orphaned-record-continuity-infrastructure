@@ -3,7 +3,7 @@ name: "TOOL: Create Release"
 run-name: ${{ inputs.tag }}
 
 on:
-  workflow_call:
+  workflow_dispatch:
     inputs:
       tag:
         description: "Tag to release (e.g. 1.0.0)"
@@ -12,6 +12,7 @@ on:
 
 env: 
     tag: ${{ inputs.tag }}
+    
 permissions:
   contents: read # This is required for actions/checkout
   
@@ -59,7 +60,6 @@ jobs:
   tag-application-repository:
         needs: create_release
         name: Tag orphaned-record-continuity tag
-        
         uses: NHSDigital/orphaned-record-continuity/.github/workflows/tool-create-release.yml@eeb5f623a86af579ef357ca60551624a4a383122
         with:
           tag: ${{ inputs.tag }}
