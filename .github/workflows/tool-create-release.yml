@@ -10,16 +10,17 @@ on:
         type: string
         required: true
 
-env: 
-    tag: ${{ inputs.tag }}
-    
-permissions:
-  contents: read # This is required for actions/checkout
-  
+permissions: {}
+
 jobs:
   create_release:
     name: Create Release
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    env:
+      tag: ${{ inputs.tag }}
     steps:
       - name: Validate Tag Format
         run: |
@@ -27,7 +28,7 @@ jobs:
             echo "Error: Tag must be in the format X.Y.Z (e.g. 1.0.0)"
             exit 1
           fi
-    
+
       - name: Checkout Repository
         uses: actions/checkout@v6
         with:
@@ -58,8 +59,11 @@ jobs:
           git push origin $floating_tag
 
   tag-application-repository:
-        needs: create_release
-        name: Tag orphaned-record-continuity tag
-        uses: NHSDigital/orphaned-record-continuity/.github/workflows/tool-create-release.yml@eeb5f623a86af579ef357ca60551624a4a383122
-        with:
-          tag: ${{ inputs.tag }}
+    needs: create_release
+    name: Tag orphaned-record-continuity tag
+    permissions:
+      contents: write
+      id-token: write
+    uses: NHSDigital/orphaned-record-continuity/.github/workflows/tool-create-release.yml@eeb5f623a86af579ef357ca60551624a4a383122
+    with:
+      tag: ${{ inputs.tag }}
