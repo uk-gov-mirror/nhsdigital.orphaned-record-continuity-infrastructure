@@ -49,6 +49,16 @@ jobs:
           git tag $tag
           git push origin $tag
 
+      - name: Update floating tag (minor versions)
+        if: endsWith(env.tag, '.0.0') != true
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          floating_tag="v${tag%%.*}"
+          git tag -d $floating_tag
+          git tag -a $floating_tag -m "Floating tag for v${tag%%.*}"
+          git push origin $floating_tag
+          
       - name: Create new floating tag (Major Version)
         if: endsWith(env.tag, '.0.0')
         run: |
