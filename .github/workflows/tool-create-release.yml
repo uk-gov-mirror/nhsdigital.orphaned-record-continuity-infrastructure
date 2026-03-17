@@ -74,6 +74,6 @@ jobs:
     permissions:
       contents: write
       id-token: write
-    uses: NHSDigital/orphaned-record-continuity/.github/workflows/tool-create-release.yml@eeb5f623a86af579ef357ca60551624a4a383122
+    uses: NHSDigital/orphaned-record-continuity/.github/workflows/tool-create-release.yml@31e51cd1983232e3fb9e211e3bad59fa30dbbdef
     with:
       tag: ${{ inputs.tag }}
