@@ -1,0 +1,35 @@
+name: "Z-AUTOMATED: Push to main"
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  id-token: write
+  contents: write
+
+jobs:
+  update-floating-tag:
+    name:  Update floating tag to point to latest commit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0 
+
+      - name: Check if floating tag exists
+        id: check-floating-tag
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          LATEST_TAG=$(git tag --list 'v*' --sort=-v:refname | head -n1)
+          echo "Found tag ${floating_tag} re-creating it to point to latest commit"
+          git tag -d v$floating_tag
+          echo "${floating_tag} Deleted."
+          git tag -a v$floating_tag -m "Floating tag for v${floating_tag}"
+          echo "${floating_tag} Re-created pointing to ${{github.sha}}."
+          git push origin --tags
+          echo "${floating_tag} Pushed."
+

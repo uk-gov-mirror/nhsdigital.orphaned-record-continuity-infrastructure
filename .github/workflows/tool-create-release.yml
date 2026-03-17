@@ -1,0 +1,65 @@
+name: "TOOL: Create Release"
+
+run-name: ${{ inputs.tag }}
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: "Tag to release (e.g. 1.0.0)"
+        type: string
+        required: true
+
+env: 
+    tag: ${{ inputs.tag }}
+permissions:
+  contents: read # This is required for actions/checkout
+  
+jobs:
+  create_release:
+    name: Create Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate Tag Format
+        run: |
+          if [[ ! "$tag" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Error: Tag must be in the format X.Y.Z (e.g. 1.0.0)"
+            exit 1
+          fi
+    
+      - name: Checkout Repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Check if tag already exists
+        id: check-tag
+        run: |
+          if git rev-parse "refs/tags/$tag" >/dev/null 2>&1; then
+            echo "Error: Tag $tag already exists."
+            exit 1
+          fi
+
+      - name: Create Github tag
+        run: |
+          git config --global user.name "github-actions"
+          git config --global user.email "github-actions@github.com"
+          git tag $tag
+          git push origin $tag
+
+      - name: Create new floating tag (Major Version)
+        if: endsWith(env.tag, '.0.0')
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          floating_tag="v${tag%%.*}"
+          git tag $floating_tag
+          git push origin $floating_tag
+
+  tag-application-repository:
+        needs: create_release
+        name: Tag orphaned-record-continuity tag
+        
+        uses: NHSDigital/orphaned-record-continuity/.github/workflows/tool-create-release.yml@eeb5f623a86af579ef357ca60551624a4a383122
+        with:
+          tag: ${{ inputs.tag }}

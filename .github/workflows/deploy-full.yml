@@ -1,6 +1,5 @@
-name: Deploy - Full
-
-run-name: "${{ inputs.environment }} | Terraform Apply? = ${{ inputs.is_deployment }}"
+name: Deploy - Full (Tagged version)
+run-name: "${{ inputs.environment }} | Terraform Apply? = ${{ inputs.is_deployment }} | Tag version: ${{ github.ref }}"
 
 on:
   workflow_dispatch:
@@ -167,3 +166,4 @@ jobs:
       environment: ${{ inputs.environment }}
       is_deployment: ${{ inputs.is_deployment }}
     secrets: inherit
+    

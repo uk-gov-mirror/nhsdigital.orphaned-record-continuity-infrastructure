@@ -89,6 +89,8 @@ jobs:
       - name: Checkout
         id: checkout
         uses: actions/checkout@v6
+        with:
+          ref: refs/tags/${{ github.ref_name }}
 
       - name: Configure AWS Credentials
         id: creds
@@ -105,41 +107,44 @@ jobs:
         with:
           registries: "${{ steps.creds.outputs.aws-account-id }},${{ secrets.AWS_SOURCE_ECR_ACCOUNT_ID }}"
 
-      - name: Get Most Recent ECR Image SHA Tag From Lower Environment
-        id: get-image-tag
+      - name: Check if ECR image tag exists on destination account
+        id: ecr_check
+        shell: bash
         env:
-          ECR_ALIAS: ${{ inputs.ecr_alias }}
+          AWS_REGION: ${{ vars.AWS_REGION }}
+          ECR_ALIAS: ${{ inputs.ECR_ALIAS }}
+          IMAGE_TAG: ${{ github.ref_name }}
+          REGISTRY_ID: ${{ steps.creds.outputs.aws-account-id }}
         run: |
-          LATEST_IMAGE_SHA=$(aws ecr describe-images \
-            --registry-id ${{ secrets.AWS_SOURCE_ECR_ACCOUNT_ID }} \
-            --repository-name $ECR_ALIAS \
-            --output json |
-            jq -r '
-              .imageDetails
-              | map(select(.imageTags != null and (.imageTags|length>0)))
-              | sort_by(.imagePushedAt)
-              | last
-              | .imageTags[]
-              | select(test("^[0-9a-f]{40}$"))
-            ' | head -n 1)
+          set -euo pipefail
 
-          echo "All image tags for $ECR_ALIAS: $LATEST_IMAGE_SHA"
-          echo "image_sha=$LATEST_IMAGE_SHA" >> $GITHUB_OUTPUT
+          if aws ecr describe-images \
+            --repository-name "$ECR_ALIAS" \
+            --region "$AWS_REGION" \
+            --registry-id "$REGISTRY_ID" \
+            --image-ids "imageTag=${IMAGE_TAG}" \
+            --output text >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
 
-      - name: ECR Copy
+      - name: ECR Copy (If image is not already promoted to destination account)
         id: ecr-copy
+        if: steps.ecr_check.outputs.exists == 'false'
         env:
-          IMAGE_SHA: "${{ steps.get-image-tag.outputs.image_sha }}"
+          IMAGE_SHA: ${{ github.sha }}
+          IMAGE_TAG: ${{ github.ref_name }}
         run: |
           source_repo=${{ secrets.AWS_SOURCE_ECR_ACCOUNT_ID }}.dkr.ecr.eu-west-2.amazonaws.com/${{ inputs.ecr_alias }}
           destination_repo=${{ steps.creds.outputs.aws-account-id }}.dkr.ecr.eu-west-2.amazonaws.com/${{ inputs.ecr_alias }}
 
           docker pull $source_repo:$IMAGE_SHA
           docker tag $source_repo:$IMAGE_SHA $destination_repo:$IMAGE_SHA
-          docker tag $source_repo:$IMAGE_SHA $destination_repo:${{ github.ref_name }}
+          docker tag $source_repo:$IMAGE_SHA $destination_repo:$IMAGE_TAG
           docker push $destination_repo:$IMAGE_SHA
-          docker push $destination_repo:${{ github.ref_name }}
-
+          docker push $destination_repo:$IMAGE_TAG
+          
   deploy_stack:
     environment: ${{ !inputs.ci_account && inputs.environment || 'ci_account' }}
     env:
@@ -180,9 +185,9 @@ jobs:
           promotion_iam_arn = "${PROMOTION_IAM_ARN}"
           EOF
 
-      - name: Get Most Recent ECR Image Tag
+      - name: Get Most Recent ECR Image Tag (Dev only)
         id: get-image-tag
-        if: inputs.ecr_alias
+        if: inputs.ecr_alias && inputs.environment == 'dev'
         env:
           ECR_ALIAS: ${{ inputs.ecr_alias }}
         run: |
@@ -207,7 +212,7 @@ jobs:
         id: vars
         env:
           ECR_ALIAS: ${{ inputs.ecr_alias }}
-          IMAGE_TAG: ${{ steps.get-image-tag.outputs.image_tag || '' }}
+          IMAGE_TAG: ${{ inputs.environment == 'dev' && steps.get-image-tag.outputs.image_tag || github.ref_name }}
         run: |
           COMMON_ACCOUNT_ID=$(aws ssm get-parameter --name /repo/ci/user-input/external/aws-account-id --with-decryption | jq -r .Parameter.Value)
           cat > pipeline.auto.tfvars <<EOF
@@ -230,11 +235,6 @@ jobs:
         uses: hashicorp/setup-terraform@v4
         with:
           terraform_version: latest
-
-      # - name: Terraform Format
-      #   id: fmt
-      #   run: |
-      #     terraform fmt
 
       - name: Terraform Init
         id: init
