@@ -11,7 +11,6 @@ on:
         required: true
 
 permissions: {}
-
 jobs:
   create_release:
     name: Create Release
@@ -67,6 +66,7 @@ jobs:
       id-token: write
     uses: NHSDigital/orphaned-record-continuity/.github/workflows/tool-create-release.yml@cfad34f8d0788ae346cc1ece251d5b6c8a3b5ee5
     with:
+      environment: dev
       tag: ${{ inputs.tag }}
     secrets:
       IAM_ROLE: ${{ secrets.IAM_ROLE }}
