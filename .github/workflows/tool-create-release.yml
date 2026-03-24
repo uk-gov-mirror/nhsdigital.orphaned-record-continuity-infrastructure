@@ -2,6 +2,7 @@ name: "TOOL: Create Release"
 
 run-name: ${{ inputs.tag }}
 
+# checkov:skip=CKV_GHA_7: User inputs are required for this specific deployment scenario
 on:
   workflow_dispatch:
     inputs:

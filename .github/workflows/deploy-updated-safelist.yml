@@ -1,0 +1,55 @@
+name: Deploy - Updated Safelist
+
+run-name: "${{ inputs.environment }} | Terraform Apply? = ${{ inputs.is_deployment }} | Updated Safelist: ${{ inputs.updated_safelist }}"
+
+# checkov:skip=CKV_GHA_7: User inputs are required for this specific deployment scenario
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        default: "dev"
+        description: "Environment"
+        required: true
+        type: choice
+        options:
+          - dev
+          - pre-prod
+          - prod
+      is_deployment:
+        default: false
+        type: boolean
+        description: "Terraform Apply?"
+      updated_safelist:
+        default: ""
+        type: string
+        required: true
+        description: "Comma-separated list of ODS codes to set as the new safelist value."
+
+permissions: {}
+
+jobs:
+  suspension-service:
+    name: Deploy Suspension Service Infrastructure
+    uses: ./.github/workflows/deploy-stack.yml
+    with:
+      stack: suspension-service
+      ecr_alias: repo/suspension-service
+      environment: ${{ inputs.environment }}
+      is_deployment: ${{ inputs.is_deployment }}
+      updated_safelist: ${{ inputs.updated_safelist }}
+    permissions:
+      id-token: write
+      contents: read
+
+  gp2gp-messenger:
+    name: Deploy GP2GP Messenger Infrastructure
+    uses: ./.github/workflows/deploy-stack.yml
+    with:
+      stack: gp2gp-messenger
+      ecr_alias: deductions/gp2gp-messenger
+      environment: ${{ inputs.environment }}
+      is_deployment: ${{ inputs.is_deployment }}
+      updated_safelist: ${{ inputs.updated_safelist }}
+    permissions:
+      id-token: write
+      contents: read

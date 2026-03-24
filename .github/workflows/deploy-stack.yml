@@ -74,6 +74,11 @@ on:
         description: "When calling from an external repo, use the version tag or floating tag"
         type: string
         required: false
+      updated_safelist:
+        default: ""
+        type: string
+        required: false
+        description: "Comma-separated list of ODS codes to set as the new safelist value."
 
 permissions:
   pull-requests: write
@@ -83,7 +88,7 @@ jobs:
   promote-images-from-source-ecr-account:
     environment: ${{ inputs.environment }}
     name: Promote images from source to current environment
-    if: ${{ inputs.is_deployment && inputs.environment != 'dev' && inputs.ecr_alias }}
+    if: ${{ inputs.is_deployment && inputs.environment != 'dev' && inputs.ecr_alias && inputs.updated_safelist == '' }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -144,7 +149,7 @@ jobs:
           docker tag $source_repo:$IMAGE_SHA $destination_repo:$IMAGE_TAG
           docker push $destination_repo:$IMAGE_SHA
           docker push $destination_repo:$IMAGE_TAG
-          
+
   deploy_stack:
     environment: ${{ !inputs.ci_account && inputs.environment || 'ci_account' }}
     env:
@@ -208,11 +213,41 @@ jobs:
           echo "Most recent image tag for $ECR_ALIAS: $LATEST_IMAGE_SHA"
           echo "image_tag=$LATEST_IMAGE_SHA" >> $GITHUB_OUTPUT
 
+      - name: Run command to update Safelist in SSM Parameter Store
+        if: inputs.updated_safelist != ''
+        env:
+          AWS_REGION: ${{ vars.AWS_REGION }}
+          PARAMETER_NAME: /repo/${{ inputs.environment }}/user-input/external/safe-listed-ods-codes
+          UPDATED_SAFELIST: ${{ inputs.updated_safelist }}
+        run: |
+          echo "Validating safelist format..."
+          if [[ "$UPDATED_SAFELIST" =~ [[:space:]] ]]; then
+            echo "Error: Safelist value contains spaces. Please provide a comma-separated list with no spaces."
+            exit 1
+          fi
+          if ! [[ "$UPDATED_SAFELIST" =~ ^[A-Z0-9]+(,[A-Z0-9]+)*$ ]]; then
+            echo "Error: Safelist value is not a valid CSV format. Expected format: CODE1,CODE2,CODE3"
+            exit 1
+          fi
+          aws ssm put-parameter --name "$PARAMETER_NAME" --value "$UPDATED_SAFELIST" --type StringList --overwrite --region "$AWS_REGION"
+
+      - name: Retrieve current SHA running on ${{ inputs.stack }} task definition
+        id: get-running-image-tag
+        if: inputs.updated_safelist != ''
+        env:
+          AWS_REGION: ${{ vars.AWS_REGION }}
+          STACK: ${{ inputs.stack }}
+          ENVIRONMENT: ${{ inputs.environment }}
+        run: |
+          CURRENT_TAG=$(aws ecs describe-task-definition --task-definition $(aws ecs describe-services --cluster $ENVIRONMENT-$STACK-ecs-cluster --services $ENVIRONMENT-$STACK --query 'services[0].taskDefinition' --output text) --query 'taskDefinition.containerDefinitions[0].image' --output text | awk -F: '{print $NF}')
+          echo "Current running image tag: $CURRENT_TAG"
+          echo "image_tag=$CURRENT_TAG" >> $GITHUB_OUTPUT
+
       - name: Setup Terraform variables
         id: vars
         env:
           ECR_ALIAS: ${{ inputs.ecr_alias }}
-          IMAGE_TAG: ${{ inputs.environment == 'dev' && steps.get-image-tag.outputs.image_tag || github.ref_name }}
+          IMAGE_TAG: ${{ inputs.environment == 'dev' && inputs.updated_safelist == '' && steps.get-image-tag.outputs.image_tag || inputs.updated_safelist != '' && steps.get-running-image-tag.outputs.image_tag || github.ref_name }}
         run: |
           COMMON_ACCOUNT_ID=$(aws ssm get-parameter --name /repo/ci/user-input/external/aws-account-id --with-decryption | jq -r .Parameter.Value)
           cat > pipeline.auto.tfvars <<EOF
