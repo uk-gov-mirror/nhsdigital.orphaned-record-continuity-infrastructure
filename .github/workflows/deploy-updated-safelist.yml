@@ -41,6 +41,7 @@ jobs:
       id-token: write
       contents: read
       pull-requests: write
+    secrets: inherit
 
   gp2gp-messenger:
     name: Deploy GP2GP Messenger Infrastructure
@@ -55,3 +56,4 @@ jobs:
       id-token: write
       contents: read
       pull-requests: write
+    secrets: inherit
