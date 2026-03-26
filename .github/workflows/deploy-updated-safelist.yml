@@ -40,6 +40,7 @@ jobs:
     permissions:
       id-token: write
       contents: read
+      pull-requests: write
 
   gp2gp-messenger:
     name: Deploy GP2GP Messenger Infrastructure
@@ -53,3 +54,4 @@ jobs:
     permissions:
       id-token: write
       contents: read
+      pull-requests: write
