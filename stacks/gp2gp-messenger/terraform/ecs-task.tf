@@ -9,7 +9,7 @@ locals {
     { name = "NHS_ENVIRONMENT", value = var.environment },
     { name = "GP2GP_MESSENGER_MHS_OUTBOUND_URL", value = data.aws_ssm_parameter.GP2GP_MESSENGER_MHS_OUTBOUND_URL.value },
     { name = "NHS_NUMBER_PREFIX", value = data.aws_ssm_parameter.nhs_number_prefix.value },
-    { name = "SDS_FHIR_API_KEY", value = data.aws_ssm_parameter.sds_fhir_api_key.value },
+    { name = "SDS_FHIR_API_KEY_SSM_PARAMETER_NAME", value = data.aws_ssm_parameter.sds_fhir_api_key.name },
     { name = "SDS_FHIR_URL", value = data.aws_ssm_parameter.sds_fhir_url.value },
     { name = "LOG_LEVEL", value = var.log_level },
     { name = "SPINE_ORG_CODE", value = var.spine_org_code },
