@@ -239,7 +239,7 @@ jobs:
           STACK: ${{ inputs.stack }}
           ENVIRONMENT: ${{ inputs.environment }}
         run: |
-          CURRENT_TAG=$(aws ecs describe-task-definition --task-definition $(aws ecs describe-services --cluster $ENVIRONMENT-$STACK-ecs-cluster --services $ENVIRONMENT-$STACK --query 'services[0].taskDefinition' --output text) --query 'taskDefinition.containerDefinitions[0].image' --output text | awk -F: '{print $NF}')
+          CURRENT_TAG=$(aws ecs describe-task-definition --task-definition $(aws ecs describe-services --cluster $ENVIRONMENT-$STACK-ecs-cluster --services $(aws ecs list-services --cluster $ENVIRONMENT-$STACK-ecs-cluster --query 'serviceArns[0]' --output text | awk -F/ '{print $NF}') --query 'services[0].taskDefinition' --output text) --query 'taskDefinition.containerDefinitions[0].image' --output text | awk -F: '{print $NF}')
           echo "Current running image tag: $CURRENT_TAG"
           echo "image_tag=$CURRENT_TAG" >> $GITHUB_OUTPUT
 
