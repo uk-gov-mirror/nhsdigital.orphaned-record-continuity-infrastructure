@@ -34,22 +34,6 @@ resource "aws_ecr_repository" "ehr-repo" {
   }
 }
 
-resource "aws_ecr_repository" "mhs-inbound" {
-  name                 = "mhs-inbound"
-  image_tag_mutability = var.immutable_ecr_repositories ? "IMMUTABLE" : "MUTABLE"
-  tags = {
-    CreatedBy = var.repo_name
-  }
-}
-
-resource "aws_ecr_repository" "mhs-outbound" {
-  name                 = "mhs-outbound"
-  image_tag_mutability = var.immutable_ecr_repositories ? "IMMUTABLE" : "MUTABLE"
-  tags = {
-    CreatedBy = var.repo_name
-  }
-}
-
 resource "aws_ecr_repository" "nia_mhs_inbound" {
   name                 = "${local.pull_through_cache_prefix}/nhsdev/nia-mhs-inbound"
   image_tag_mutability = var.immutable_ecr_repositories ? "IMMUTABLE" : "MUTABLE"
@@ -92,14 +76,6 @@ resource "aws_ecr_repository" "nems-event-processor" {
 
 resource "aws_ecr_repository" "suspension-service" {
   name                 = "repo/suspension-service"
-  image_tag_mutability = var.immutable_ecr_repositories ? "IMMUTABLE" : "MUTABLE"
-  tags = {
-    CreatedBy = var.repo_name
-  }
-}
-
-resource "aws_ecr_repository" "pds-fhir-stub" {
-  name                 = "repo/pds-fhir-stub"
   image_tag_mutability = var.immutable_ecr_repositories ? "IMMUTABLE" : "MUTABLE"
   tags = {
     CreatedBy = var.repo_name
