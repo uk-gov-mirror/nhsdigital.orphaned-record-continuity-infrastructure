@@ -15,7 +15,7 @@ locals {
       name  = "PDS_ADAPTOR_SERVICE_URL",
       value = "https://pds-adaptor.${local.env_domain_name}"
     },
-    { name = "PDS_ADAPTOR_AUTH_PASSWORD", value = data.aws_ssm_parameter.pds_adaptor_auth_password.value },
+    { name = "PDS_ADAPTOR_AUTH_PASSWORD_SSM_PARAMETER_NAME", value = data.aws_ssm_parameter.pds_adaptor_auth_password.name },
     { name = "RE_REGISTRATIONS_AUDIT_SNS_TOPIC_ARN", value = aws_sns_topic.re_registration_audit_topic.arn },
     { name = "CAN_SEND_DELETE_EHR_REQUEST", value = tostring(var.toggle_can_send_delete_ehr_request) },
     {
@@ -23,8 +23,8 @@ locals {
       value = "https://ehr-repo.${local.env_domain_name}"
     },
     {
-      name  = "RE_REGISTRATION_SERVICE_AUTHORIZATION_KEYS_FOR_EHR_REPO",
-      value = data.aws_ssm_parameter.re_registration_service_authorization_keys_for_ehr_repo.value
+      name  = "RE_REGISTRATION_SERVICE_AUTHORIZATION_KEYS_FOR_EHR_REPO_SSM_PARAMETER_NAME",
+      value = data.aws_ssm_parameter.re_registration_service_authorization_keys_for_ehr_repo.name
     },
     { name = "ACTIVE_SUSPENSIONS_DYNAMODB_TABLE_NAME", value = aws_dynamodb_table.active_suspensions.name }
   ]
