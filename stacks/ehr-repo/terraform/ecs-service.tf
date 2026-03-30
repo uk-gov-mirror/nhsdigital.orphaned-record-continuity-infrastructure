@@ -13,6 +13,8 @@ resource "aws_ecs_service" "ecs-service" {
   desired_count   = var.service_desired_count
   launch_type     = "FARGATE"
 
+  health_check_grace_period_seconds = 180
+
   network_configuration {
     security_groups = local.ecs_tasks_sg_ids
     subnets         = local.private_subnets

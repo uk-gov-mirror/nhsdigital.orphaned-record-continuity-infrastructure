@@ -38,6 +38,23 @@ resource "aws_iam_role" "component-ecs-role" {
   }
 }
 
+resource "aws_iam_role_policy" "ecs_ssm" {
+  name   = "ssm"
+  role   = aws_iam_role.component-ecs-role.id
+  policy = data.aws_iam_policy_document.ecs_ssm.json
+}
+
+
+data "aws_iam_policy_document" "ecs_ssm" {
+  statement {
+    effect = "Allow"
+    actions = [
+      "ssm:GetParameter"
+    ]
+    resources = ["arn:aws:ssm:eu-west-2:${data.aws_caller_identity.current.account_id}:parameter${data.aws_ssm_parameter.pds_adaptor_auth_key.name}"]
+  }
+}
+
 data "aws_iam_policy_document" "ecr_policy_doc" {
   statement {
     actions = [
