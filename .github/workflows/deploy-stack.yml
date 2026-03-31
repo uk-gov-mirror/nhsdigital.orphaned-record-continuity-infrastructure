@@ -144,9 +144,9 @@ jobs:
           source_repo=${{ secrets.AWS_SOURCE_ECR_ACCOUNT_ID }}.dkr.ecr.eu-west-2.amazonaws.com/${{ inputs.ecr_alias }}
           destination_repo=${{ steps.creds.outputs.aws-account-id }}.dkr.ecr.eu-west-2.amazonaws.com/${{ inputs.ecr_alias }}
 
-          docker pull $source_repo:$IMAGE_SHA
-          docker tag $source_repo:$IMAGE_SHA $destination_repo:$IMAGE_SHA
-          docker tag $source_repo:$IMAGE_SHA $destination_repo:$IMAGE_TAG
+          docker pull $source_repo:$IMAGE_TAG
+          docker tag $source_repo:$IMAGE_TAG $destination_repo:$IMAGE_SHA
+          docker tag $source_repo:$IMAGE_TAG $destination_repo:$IMAGE_TAG
           docker push $destination_repo:$IMAGE_SHA
           docker push $destination_repo:$IMAGE_TAG
 
